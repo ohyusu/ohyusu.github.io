@@ -16,6 +16,7 @@ export const projects: Project[] = [
     role: 'Creator and primary maintainer',
     status: 'active',
     repository: 'https://github.com/alibaba/compileflow',
+    website: 'https://compileflow.github.io/',
   },
   {
     name: 'Longo',

@@ -5,7 +5,7 @@ import { projects } from '../data/projects'
   {projects.map(project => <article class="project">
     <div class="project-mark" aria-hidden="true">{project.name.slice(0, 1)}</div>
     <div><p class="kicker">{project.area}</p><h3>{project.name}</h3><p>{project.description}</p><p class="meta">{project.role}</p>
-      <div class="project-links">{project.repository && <a href={project.repository}>GitHub ↗</a>}{project.website && <a href={project.website}>Website ↗</a>}{project.status === 'in-development' && <span class="meta">Not yet publicly released</span>}</div>
+      <div class="project-links">{project.repository && <a href={project.repository} aria-label={project.name + " on GitHub"}>GitHub ↗</a>}{project.website && <a href={project.website} aria-label={"Visit " + project.name + " website"}>Website ↗</a>}{project.status === 'in-development' && <span class="meta">Not yet publicly released</span>}</div>
     </div>
   </article>)}
 </div>
