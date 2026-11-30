@@ -3,12 +3,16 @@ import { expect, test } from '@playwright/test'
 test('personal site routes, article, RSS and sitemap work', async ({ page, request }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  const paths = ['/', '/projects/', '/posts/', '/notes/', '/about/',
-    '/posts/what-makes-infrastructure-embeddable/', '/notes/execution-and-simulation/']
+  const sitemapResponse = await request.get('/sitemap-0.xml')
+  expect(sitemapResponse.ok()).toBeTruthy()
+  const sitemap = await sitemapResponse.text()
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname)
+  expect(paths).toEqual(expect.arrayContaining(['/', '/projects/', '/posts/', '/notes/', '/about/']))
   for (const path of paths) {
     const response = await page.goto(path)
     expect(response?.ok()).toBeTruthy()
     await expect(page.locator('h1')).toBeVisible()
+    await expect(page.locator('h1')).toHaveCount(1)
     const links = await page.locator('a[href^="/"]').evaluateAll(elements =>
       [...new Set(elements.map(element => element.getAttribute('href')!))]
     )
@@ -20,9 +24,9 @@ test('personal site routes, article, RSS and sitemap work', async ({ page, reque
   const rss = await request.get('/rss.xml')
   expect(rss.ok()).toBeTruthy()
   expect(await rss.text()).toContain('what-makes-infrastructure-embeddable')
-  const sitemap = await request.get('/sitemap-index.xml')
-  expect(sitemap.ok()).toBeTruthy()
-  expect(await sitemap.text()).toContain('https://ohyusu.github.io/sitemap-0.xml')
+  const sitemapIndex = await request.get('/sitemap-index.xml')
+  expect(sitemapIndex.ok()).toBeTruthy()
+  expect(await sitemapIndex.text()).toContain('https://ohyusu.github.io/sitemap-0.xml')
   expect(errors).toEqual([])
 })
 

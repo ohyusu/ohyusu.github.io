@@ -11,7 +11,7 @@ An embeddable engine should not require a control plane merely to execute a proc
 
 ## Start with the smallest useful contract
 
-CompileFlow's direct execution path accepts a process definition, an input, and an execution configuration. The definition can come from the application classpath or another supported source. An application can create and reuse an engine, execute definitions, and receive results without a database or a separate service.
+CompileFlow's direct execution path accepts a process definition and input. The application configures the engine when creating it, then reuses the engine to execute definitions. Definitions may come from the application classpath or another supported source. Neither a database nor a separate service is required.
 
 That does not mean every workflow should be stateless. It means persistence is a deliberate choice rather than an implicit prerequisite.
 

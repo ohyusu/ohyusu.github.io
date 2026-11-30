@@ -1,8 +1,9 @@
 ---
 import { getCollection } from 'astro:content'
-interface Props { collection: 'posts' | 'notes'; limit?: number }
-const { collection, limit } = Astro.props
-const entries = (await getCollection(collection, e => !e.data.draft)).sort((a,b) => b.data.publishedAt.getTime()-a.data.publishedAt.getTime()).slice(0,limit)
+interface Props { collection: 'posts' | 'notes'; limit?: number; headingLevel?: 2 | 3 }
+const { collection, limit, headingLevel } = Astro.props
+const Heading = headingLevel === 2 ? 'h2' : 'h3'
+const entries = (await getCollection(collection, e => !e.data.draft)).sort((a,b) => b.data.publishedAt.getTime()-a.data.publishedAt.getTime() || a.id.localeCompare(b.id)).slice(0,limit)
 const date = (value: Date) => new Intl.DateTimeFormat('en', { dateStyle:'medium', timeZone:'UTC' }).format(value)
 ---
-{entries.length ? <div class="writing-list">{entries.map(entry => <article><p class="meta"><time datetime={entry.data.publishedAt.toISOString()}>{date(entry.data.publishedAt)}</time></p><h3><a href={'/' + collection + '/' + entry.id + '/'}>{entry.data.title}</a></h3><p>{entry.data.description}</p></article>)}</div> : <p class="meta">No published entries yet.</p>}
+{entries.length ? <div class="writing-list">{entries.map(entry => <article><p class="meta"><time datetime={entry.data.publishedAt.toISOString()}>{date(entry.data.publishedAt)}</time></p><Heading class="item-title"><a href={'/' + collection + '/' + entry.id + '/'}>{entry.data.title}</a></Heading><p>{entry.data.description}</p></article>)}</div> : <p class="meta">No published entries yet.</p>}

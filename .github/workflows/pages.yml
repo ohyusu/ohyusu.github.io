@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
-      homepage_sha256: ${{ steps.artifact.outputs.homepage_sha256 }}
+      manifest_sha256: ${{ steps.artifact.outputs.manifest_sha256 }}
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
     steps:
@@ -38,7 +38,7 @@ jobs:
       - run: pnpm test
       - name: Identify verified output
         id: artifact
-        run: printf 'homepage_sha256=%s\n' "$(sha256sum dist/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+        run: printf 'manifest_sha256=%s\n' "$(sha256sum dist/release.json | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
@@ -61,15 +61,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      EXPECTED_SHA: ${{ needs.build.outputs.homepage_sha256 }}
+      EXPECTED_SHA: ${{ needs.build.outputs.manifest_sha256 }}
     steps:
       - name: Verify the published website
         run: |
           python3 - <<'PY'
-          import hashlib, os, time, urllib.request
+          import hashlib, json, os, time, urllib.parse, urllib.request
           origin = 'https://ohyusu.github.io'
           expected = os.environ['EXPECTED_SHA']
-          paths = ('/projects/', '/posts/', '/notes/', '/about/', '/rss.xml', '/sitemap-index.xml', '/favicon.svg')
+          commit = os.environ['GITHUB_SHA']
           def fetch(path):
               request = urllib.request.Request(origin + path, headers={'Cache-Control': 'no-cache'})
               with urllib.request.urlopen(request, timeout=10) as response:
@@ -78,14 +78,23 @@ jobs:
                   return response.read(4 * 1024 * 1024)
           for attempt in range(18):
               try:
-                  homepage = fetch('/?revision=' + expected)
-                  if hashlib.sha256(homepage).hexdigest() != expected:
-                      raise ValueError('The previous homepage revision is still being served')
-                  for path in paths:
-                      fetch(path)
-                  print('Verified published homepage and all entry points')
+                  payload = fetch('/release.json?revision=' + commit)
+                  if hashlib.sha256(payload).hexdigest() != expected:
+                      raise ValueError('The previous revision is still being served')
+                  manifest = json.loads(payload)
+                  if manifest['commit'] != commit:
+                      raise ValueError('Unexpected published commit')
+                  for path, digest in manifest['files'].items():
+                      url_path = '/' + path
+                      if path.endswith('/index.html') or path == 'index.html':
+                          url_path = url_path[:-len('index.html')]
+                      if path == '404.html':
+                          continue  # Pages can serve the error document with status 404.
+                      if hashlib.sha256(fetch(urllib.parse.quote(url_path, safe='/'))).hexdigest() != digest:
+                          raise ValueError('Published file differs from build: ' + path)
+                  print('Verified published revision and all manifest files')
                   break
-              except (OSError, ValueError) as error:
+              except (OSError, ValueError, KeyError) as error:
                   if attempt == 17:
                       raise
                   print('Published output not ready:', error)

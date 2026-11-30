@@ -11,6 +11,12 @@ const nav = [['Projects','/projects/'],['Writing','/posts/'],['Notes','/notes/']
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title === 'Home' ? 'ohyusu — Open-source infrastructure' : title + ' · ohyusu'}</title>
     <meta name="description" content={description} />
+    <meta property="og:site_name" content="ohyusu" />
+    <meta property="og:title" content={title === 'Home' ? 'ohyusu — Open-source infrastructure' : title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={/^\/(?:posts|notes)\/.+/.test(path) ? 'article' : 'website'} />
+    <meta property="og:url" content={new URL(path, 'https://ohyusu.github.io')} />
+    <meta name="twitter:card" content="summary" />
     {title === 'Page not found' ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(path, 'https://ohyusu.github.io')} />}
     <link rel="alternate" type="application/rss+xml" title="ohyusu" href="/rss.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
