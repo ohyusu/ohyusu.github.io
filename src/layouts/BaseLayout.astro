@@ -1,0 +1,27 @@
+---
+import '../styles/global.css'
+interface Props { title: string; description: string }
+const { title, description } = Astro.props
+const path = Astro.url.pathname
+const nav = [['Projects','/projects/'],['Writing','/posts/'],['Notes','/notes/'],['About','/about/']]
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === 'Home' ? 'ohyusu — Open-source infrastructure' : title + ' · ohyusu'}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(path, 'https://ohyusu.github.io')} />
+    <link rel="alternate" type="application/rss+xml" title="ohyusu" href="/rss.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="shell header">
+      <a class="brand" href="/" aria-label="ohyusu homepage">ohyusu<span>.</span></a>
+      <nav aria-label="Main navigation">{nav.map(([label, url]) => <a href={url} aria-current={path.startsWith(url) ? 'page' : undefined}>{label}</a>)}<a href="https://github.com/ohyusu">GitHub ↗</a></nav>
+    </header>
+    <main class="shell" id="main"><slot /></main>
+    <footer class="shell footer"><span>© Yusu · ohyusu</span><div><a href="https://github.com/ohyusu">GitHub</a><a href="/rss.xml">RSS</a></div></footer>
+  </body>
+</html>

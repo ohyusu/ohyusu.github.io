@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import ProjectList from '../components/ProjectList.astro'
+import WritingList from '../components/WritingList.astro'
+---
+<BaseLayout title="Home" description="Yusu builds open-source infrastructure for process execution, durable systems, AI agents, and decision engines.">
+  <section class="hero"><p class="kicker">OPEN SOURCE / INFRASTRUCTURE</p><h1>Hi, I'm Yusu.</h1><h2>I build open-source infrastructure.</h2><p class="intro">Process execution, durable systems, agent infrastructure, and decision engines. I care about clear abstractions, reliable systems, and software that is simple to adopt.</p><div class="hero-links"><a href="https://github.com/ohyusu">GitHub ↗</a><a href="/about/">About me →</a></div></section>
+  <section class="section"><div class="section-head"><h2>Selected projects</h2><a href="/projects/">All projects →</a></div><ProjectList /></section>
+  <section class="section"><div class="section-head"><h2>Writing</h2><a href="/posts/">All articles →</a></div><WritingList collection="posts" limit={3} /></section>
+</BaseLayout>
