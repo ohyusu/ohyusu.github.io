@@ -18,6 +18,9 @@ const files = {}
 const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex')
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 if (process.env.GITHUB_SHA && process.env.GITHUB_SHA !== commit) throw new Error('Unexpected source revision')
+if (process.env.GITHUB_SHA && execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()) {
+  throw new Error('Publishing requires a clean source checkout')
+}
 
 function visit(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

@@ -33,6 +33,7 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --registry=https://registry.npmjs.org --audit-level high
       - run: pnpm check && pnpm build && pnpm verify
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test
@@ -66,7 +67,7 @@ jobs:
       - name: Verify the published website
         run: |
           python3 - <<'PY'
-          import hashlib, json, os, time, urllib.parse, urllib.request
+          import hashlib, json, os, time, urllib.error, urllib.parse, urllib.request
           origin = 'https://ohyusu.github.io'
           expected = os.environ['EXPECTED_SHA']
           commit = os.environ['GITHUB_SHA']
@@ -89,8 +90,16 @@ jobs:
                       if path.endswith('/index.html') or path == 'index.html':
                           url_path = url_path[:-len('index.html')]
                       if path == '404.html':
-                          continue  # Pages can serve the error document with status 404.
-                      if hashlib.sha256(fetch(urllib.parse.quote(url_path, safe='/'))).hexdigest() != digest:
+                          try:
+                              fetch('/_release_probe_missing_' + commit + '/')
+                              raise ValueError('Missing route did not return 404')
+                          except urllib.error.HTTPError as error:
+                              if error.code != 404:
+                                  raise
+                              content = error.read(4 * 1024 * 1024)
+                      else:
+                          content = fetch(urllib.parse.quote(url_path, safe='/'))
+                      if hashlib.sha256(content).hexdigest() != digest:
                           raise ValueError('Published file differs from build: ' + path)
                   print('Verified published revision and all manifest files')
                   break
