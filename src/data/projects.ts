@@ -1,41 +1,63 @@
-interface Project {
+type ProjectLifecycle = 'maintained' | 'preview' | 'released' | 'in-development'
+
+interface ProjectDetails {
+  id: string
   name: string
   area: string
   description: string
   role: string
-  status: 'active' | 'preview' | 'released' | 'in-development'
-  release?: { label: string; url: string }
-  repository?: string
-  website?: string
+  lifecycle: ProjectLifecycle
 }
 
-export const projects: Project[] = [
+type Project = ProjectDetails & (
+  | {
+      access: 'public'
+      repository: string
+      releases: string
+      website?: { url: string; label: string }
+      demo?: { url: string; label: string }
+    }
+  | {
+      access: 'private'
+      repository?: never
+      releases?: never
+      website?: never
+      demo?: never
+    }
+)
+
+export const projects: readonly Project[] = [
   {
+    id: 'compileflow',
     name: 'CompileFlow',
-    area: 'Execution',
-    description: 'An embeddable Java process engine with versioned deployment and durable execution.',
+    area: 'Workflow',
+    description: 'An embeddable Java process engine. Execute BPMN and TBBPM workflows locally, with versioned deployment and durable execution available when needed.',
     role: 'Creator and primary maintainer',
-    status: 'active',
+    lifecycle: 'maintained',
+    access: 'public',
     repository: 'https://github.com/alibaba/compileflow',
-    website: 'https://compileflow.github.io/',
+    releases: 'https://github.com/alibaba/compileflow/releases',
+    website: { url: 'https://compileflow.github.io/', label: 'Website & docs (preview)' },
+    demo: { url: 'https://compileflow.github.io/workbench/', label: 'Online Workbench (preview)' },
   },
   {
+    id: 'longo',
     name: 'Longo',
-    area: 'Agent infrastructure',
-    description: 'An embeddable AI agent framework and runtime for the JVM, with local sessions and optional durable execution.',
+    area: 'Agent',
+    description: 'An embeddable AI agent framework and runtime for the JVM. Run agents with Java tools, keep multi-turn sessions, and add durable execution when required.',
     role: 'Creator and maintainer',
-    status: 'preview',
+    lifecycle: 'preview',
+    access: 'public',
     repository: 'https://github.com/ohyusu/longo',
-    release: {
-      label: 'v0.1.0-alpha.1',
-      url: 'https://github.com/ohyusu/longo/releases/tag/v0.1.0-alpha.1',
-    },
+    releases: 'https://github.com/ohyusu/longo/releases',
   },
   {
+    id: 'decito',
     name: 'Decito',
-    area: 'Decision infrastructure',
-    description: 'An embeddable Java decision engine with optional policy management.',
+    area: 'Decision',
+    description: 'An embeddable Java decision engine with optional policy management. Evaluate policies in an application or deploy them independently through the management service.',
     role: 'Creator and maintainer',
-    status: 'released',
+    lifecycle: 'released',
+    access: 'private',
   },
 ]

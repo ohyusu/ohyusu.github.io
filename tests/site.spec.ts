@@ -47,26 +47,53 @@ test('home page links to CompileFlow without loading external resources', async 
   expect(externalRequests).toEqual([])
 })
 
-test('mobile navigation and article content do not overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  for (const path of ['/', '/projects/', '/posts/what-makes-infrastructure-embeddable/', '/about/']) {
-    await page.goto(path)
-    await expect(page.locator('h1')).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391)
+test('site content does not overflow at narrow and wide viewports in either theme', async ({ page }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 844 })
+      for (const path of ['/', '/projects/', '/posts/what-makes-infrastructure-embeddable/', '/about/']) {
+        await page.goto(path)
+        await expect(page.locator('h1')).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width + 1)
+      }
+    }
   }
 })
 
-
-test('published projects show their actual release and public access status', async ({ page }) => {
+test('project lifecycle and public access are represented independently', async ({ page }) => {
   for (const path of ['/', '/projects/']) {
     await page.goto(path)
-    const longo = page.locator('article.project').filter({ has: page.getByRole('heading', { name: 'Longo', exact: true }) })
-    await expect(longo.getByText('Developer preview', { exact: true })).toBeVisible()
+    const compileflow = page.locator('article#compileflow')
+    await expect(compileflow.getByRole('heading', { name: 'CompileFlow', exact: true })).toBeVisible()
+    await expect(compileflow).toContainText('Actively maintained')
+    await expect(compileflow.getByRole('link', { name: 'CompileFlow releases' })).toHaveAttribute('href', 'https://github.com/alibaba/compileflow/releases')
+    await expect(compileflow.getByRole('link', { name: 'Visit CompileFlow website' })).toContainText('preview')
+    await expect(compileflow.getByRole('link', { name: /Online Workbench/ })).toHaveAttribute('href', 'https://compileflow.github.io/workbench/')
+    const longo = page.locator('article#longo')
+    await expect(longo.getByRole('heading', { name: 'Longo', exact: true })).toBeVisible()
+    await expect(longo).toContainText('Developer preview')
     await expect(longo.getByRole('link', { name: 'Longo on GitHub' })).toHaveAttribute('href', 'https://github.com/ohyusu/longo')
-    await expect(longo.getByRole('link', { name: 'Longo release v0.1.0-alpha.1' })).toHaveAttribute('href', 'https://github.com/ohyusu/longo/releases/tag/v0.1.0-alpha.1')
-    const decito = page.locator('article.project').filter({ has: page.getByRole('heading', { name: 'Decito', exact: true }) })
-    await expect(decito.getByText('Released · Source not publicly accessible', { exact: true })).toBeVisible()
+    await expect(longo.getByRole('link', { name: 'Longo releases' })).toHaveAttribute('href', 'https://github.com/ohyusu/longo/releases')
+    const decito = page.locator('article#decito')
+    await expect(decito.getByRole('heading', { name: 'Decito', exact: true })).toBeVisible()
+    await expect(decito).toContainText('Released · Private repository')
     await expect(decito.getByRole('link')).toHaveCount(0)
     await expect(page.getByText('Not yet publicly released', { exact: true })).toHaveCount(0)
   }
+})
+
+test('about page links resolve to named projects and keyboard navigation works', async ({ page }) => {
+  for (const [name, id] of [['CompileFlow', 'compileflow'], ['Longo', 'longo'], ['Decito', 'decito']]) {
+    await page.goto('/about/')
+    await page.getByRole('link', { name, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp('/projects/#' + id + '$'))
+    await expect(page.locator('article#' + id)).toBeVisible()
+    await expect(page.locator('article#' + id)).toHaveAttribute('aria-labelledby', id + '-title')
+  }
+  await page.goto('/')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main')).toBeFocused()
 })

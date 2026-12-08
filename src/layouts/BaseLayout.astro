@@ -9,10 +9,10 @@ const nav = [['Projects','/projects/'],['Writing','/posts/'],['Notes','/notes/']
 <html lang="en">
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title === 'Home' ? 'ohyusu — Open-source infrastructure' : title + ' · ohyusu'}</title>
+    <title>{title === 'Home' ? 'ohyusu — Embeddable infrastructure' : title + ' · ohyusu'}</title>
     <meta name="description" content={description} />
     <meta property="og:site_name" content="ohyusu" />
-    <meta property="og:title" content={title === 'Home' ? 'ohyusu — Open-source infrastructure' : title} />
+    <meta property="og:title" content={title === 'Home' ? 'ohyusu — Embeddable infrastructure' : title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={/^\/(?:posts|notes)\/.+/.test(path) ? 'article' : 'website'} />
     <meta property="og:url" content={new URL(path, 'https://ohyusu.github.io')} />
@@ -27,7 +27,7 @@ const nav = [['Projects','/projects/'],['Writing','/posts/'],['Notes','/notes/']
       <a class="brand" href="/" aria-label="ohyusu homepage">ohyusu<span>.</span></a>
       <nav aria-label="Main navigation">{nav.map(([label, url]) => <a href={url} aria-current={path.startsWith(url) ? 'page' : undefined}>{label}</a>)}<a href="https://github.com/ohyusu">GitHub ↗</a></nav>
     </header>
-    <main class="shell" id="main"><slot /></main>
+    <main class="shell" id="main" tabindex="-1"><slot /></main>
     <footer class="shell footer"><span>© Yusu · ohyusu</span><div><a href="https://github.com/ohyusu">GitHub</a><a href="/rss.xml">RSS</a></div></footer>
   </body>
 </html>

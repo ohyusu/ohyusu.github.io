@@ -27,6 +27,12 @@ Before opening a pull request or publishing:
 - src/content/notes: short technical notes
 - src/data/projects.ts: project metadata and links
 
+Project lifecycle and source visibility are separate. Keep public links canonical and
+use the repository Releases page instead of hard-coding a current version. Only
+mark a project public after verifying anonymous access. Preview links describe
+preview capabilities, not a production-ready release. Private projects must
+not expose repository or download links.
+
 The site generates its feed and sitemap from published content. The draft flag
 excludes a document from generated pages and RSS, but **does not keep its
 Markdown source private in this public repository**. Keep unpublished or
