@@ -3,7 +3,8 @@ interface Project {
   area: string
   description: string
   role: string
-  status: 'active' | 'in-development'
+  status: 'active' | 'preview' | 'released' | 'in-development'
+  release?: { label: string; url: string }
   repository?: string
   website?: string
 }
@@ -21,15 +22,20 @@ export const projects: Project[] = [
   {
     name: 'Longo',
     area: 'Agent infrastructure',
-    description: 'Infrastructure for reliable, long-running AI agents.',
-    role: 'Project in development',
-    status: 'in-development',
+    description: 'An embeddable AI agent framework and runtime for the JVM, with local sessions and optional durable execution.',
+    role: 'Creator and maintainer',
+    status: 'preview',
+    repository: 'https://github.com/ohyusu/longo',
+    release: {
+      label: 'v0.1.0-alpha.1',
+      url: 'https://github.com/ohyusu/longo/releases/tag/v0.1.0-alpha.1',
+    },
   },
   {
     name: 'Decito',
     area: 'Decision infrastructure',
-    description: 'An embeddable decision engine and strategy management platform.',
-    role: 'Project in development',
-    status: 'in-development',
+    description: 'An embeddable Java decision engine with optional policy management.',
+    role: 'Creator and maintainer',
+    status: 'released',
   },
 ]

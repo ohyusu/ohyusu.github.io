@@ -7,7 +7,7 @@ const Heading = Astro.props.headingLevel === 2 ? 'h2' : 'h3'
   {projects.map(project => <article class="project">
     <div class="project-mark" aria-hidden="true">{project.name.slice(0, 1)}</div>
     <div><p class="kicker">{project.area}</p><Heading class="item-title">{project.name}</Heading><p>{project.description}</p><p class="meta">{project.role}</p>
-      <div class="project-links">{project.repository && <a href={project.repository} aria-label={project.name + " on GitHub"}>GitHub ↗</a>}{project.website && <a href={project.website} aria-label={"Visit " + project.name + " website"}>Website ↗</a>}{project.status === 'in-development' && <span class="meta">Not yet publicly released</span>}</div>
+      <div class="project-links">{project.repository && <a href={project.repository} aria-label={project.name + " on GitHub"}>GitHub ↗</a>}{project.website && <a href={project.website} aria-label={"Visit " + project.name + " website"}>Website ↗</a>}{project.release && <a href={project.release.url} aria-label={project.name + " release " + project.release.label}>{project.release.label} ↗</a>}{project.status === 'preview' && <span class="meta">Developer preview</span>}{project.status === 'released' && <span class="meta">{project.repository ? 'Released' : 'Released · Source not publicly accessible'}</span>}{project.status === 'in-development' && <span class="meta">Not yet publicly released</span>}</div>
     </div>
   </article>)}
 </div>

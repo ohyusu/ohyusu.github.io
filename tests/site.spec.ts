@@ -55,3 +55,18 @@ test('mobile navigation and article content do not overflow', async ({ page }) =
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391)
   }
 })
+
+
+test('published projects show their actual release and public access status', async ({ page }) => {
+  for (const path of ['/', '/projects/']) {
+    await page.goto(path)
+    const longo = page.locator('article.project').filter({ has: page.getByRole('heading', { name: 'Longo', exact: true }) })
+    await expect(longo.getByText('Developer preview', { exact: true })).toBeVisible()
+    await expect(longo.getByRole('link', { name: 'Longo on GitHub' })).toHaveAttribute('href', 'https://github.com/ohyusu/longo')
+    await expect(longo.getByRole('link', { name: 'Longo release v0.1.0-alpha.1' })).toHaveAttribute('href', 'https://github.com/ohyusu/longo/releases/tag/v0.1.0-alpha.1')
+    const decito = page.locator('article.project').filter({ has: page.getByRole('heading', { name: 'Decito', exact: true }) })
+    await expect(decito.getByText('Released · Source not publicly accessible', { exact: true })).toBeVisible()
+    await expect(decito.getByRole('link')).toHaveCount(0)
+    await expect(page.getByText('Not yet publicly released', { exact: true })).toHaveCount(0)
+  }
+})
