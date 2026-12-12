@@ -83,6 +83,11 @@ test('project lifecycle and public access are represented independently', async 
   }
 })
 
+test('about page links to the public maintainer email', async ({ page }) => {
+  await page.goto('/about/')
+  await expect(page.getByRole('link', { name: 'yusu1210@126.com', exact: true })).toHaveAttribute('href', 'mailto:yusu1210@126.com')
+})
+
 test('about page links resolve to named projects and keyboard navigation works', async ({ page }) => {
   for (const [name, id] of [['CompileFlow', 'compileflow'], ['Longo', 'longo'], ['Decito', 'decito']]) {
     await page.goto('/about/')
